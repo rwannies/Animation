@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Crowd Spelling WELCOME</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #1a1a1a;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+        #container {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        .letter {
+            font-size: clamp(50px, 10vw, 80px);
+            font-weight: bold;
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(50px) scale(0.8);
+            transition: opacity 0.5s, transform 0.5s;
+            color: #ff6b6b; /* Fallback color */
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent; /* For browsers supporting gradient text */
+        }
+        .letter.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        .crowd {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .stick-figure {
+            width: clamp(10px, 2vw, 15px);
+            height: clamp(30px, 5vw, 40px);
+            background-color: #f0f0f0;
+            margin: 0 5px;
+            border-radius: 10px;
+            animation: bounce 0.5s infinite alternate;
+        }
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-15px);
+            }
+        }
+        .particle {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 2s linear infinite;
+        }
+        @keyframes float {
+            0% {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100vh);
+                opacity: 0;
+            }
+        }
+        #restart-btn {
+            position: fixed; /* Changed to fixed for viewport positioning */
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%); /* Center horizontally */
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4ecdc4;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            z-index: 2;
+        }
+        #restart-btn:hover {
+            background-color: #ff6b6b;
+        }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <div id="welcome-text"></div>
+        <div class="crowd" id="crowd"></div>
+        <button id="restart-btn">Replay Animation</button>
+    </div>
+    <script>
+        console.log("Script started");
+        const welcome = "WELCOME";
+        const welcomeText = document.getElementById("welcome-text");
+        const crowd = document.getElementById("crowd");
+        const restartBtn = document.getElementById("restart-btn");
+
+        // Create letter elements
+        console.log("Creating letters");
+        welcome.split("").forEach(letter => {
+            const span = document.createElement("span");
+            span.className = "letter";
+            span.textContent = letter;
+            welcomeText.appendChild(span);
+        });
+
+        // Create stick figures with varied sizes and delays
+        console.log("Creating stick figures");
+        for (let i = 0; i < 30; i++) {
+            const figure = document.createElement("div");
+            figure.className = "stick-figure";
+            figure.style.width = `${10 + Math.random() * 10}px`;
+            figure.style.height = `${30 + Math.random() * 20}px`;
+            figure.style.animationDelay = `${Math.random() * 0.5}s`;
+            crowd.appendChild(figure);
+        }
+
+        // Create particle effects
+        function createParticle() {
+            const particle = document.createElement("div");
+            particle.className = "particle";
+            particle.style.left = `${Math.random() * 100}vw`;
+            particle.style.animationDuration = `${1 + Math.random() * 2}s`;
+            document.body.appendChild(particle);
+            setTimeout(() => particle.remove(), 2000);
+        }
+
+        // Sound effect (simplified to avoid errors)
+        function playCheer() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = ctx.createOscillator();
+                const gainNode = ctx.createGain();
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(440 + Math.random() * 100, ctx.currentTime);
+                gainNode.gain.setValueAtTime(0.1, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                oscillator.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                oscillator.start();
+                oscillator.stop(ctx.currentTime + 0.5);
+                console.log("Sound played");
+            } catch (e) {
+                console.error("Sound error:", e);
+            }
+        }
+
+        // Animate letters
+        function animateLetters() {
+            console.log("Starting letter animation");
+            const letters = document.querySelectorAll(".letter");
+            let index = 0;
+
+            function showNextLetter() {
+                if (index < letters.length) {
+                    letters[index].classList.add("show");
+                    console.log(`Showing letter: ${letters[index].textContent}`);
+                    playCheer();
+                    createParticle();
+                    index++;
+                    setTimeout(showNextLetter, 500);
+                }
+            }
+
+            // Reset letters
+            letters.forEach(letter => letter.classList.remove("show"));
+            index = 0;
+            showNextLetter();
+        }
+
+        // Start animation
+        console.log("Initial animation call");
+        animateLetters();
+
+        // Particle generator
+        setInterval(createParticle, 200);
+
+        // Restart button
+        restartBtn.addEventListener("click", () => {
+            console.log("Restart button clicked");
+            animateLetters();
+        });
+    </script>
+</body>
+</html>
